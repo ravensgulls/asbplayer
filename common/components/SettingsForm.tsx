@@ -17,7 +17,10 @@ import AnkiSettingsTab from './AnkiSettingsTab';
 import MiningSettingsTab from './MiningSettingsTab';
 import DictionarySettingsTab from './DictionarySettingsTab';
 import SubtitleAppearanceSettingsTab from './SubtitleAppearanceSettingsTab';
-import KeyboardShortcutsSettingsTab from './KeyboardShortcutsSettingsTab';
+import KeyboardShortcutsSettingsTab, {
+    KeyboardShortcutSection,
+    keyboardShortcutSectionId,
+} from './KeyboardShortcutsSettingsTab';
 import StreamingVideoSettingsTab from './StreamingVideoSettingsTab';
 import MiscSettingsTab from './MiscSettingsTab';
 import { DictionaryProvider } from '../dictionary-db';
@@ -339,6 +342,20 @@ export default function SettingsForm({
     const ankiPanelRef = useRef<HTMLDivElement>(null);
     const keyboardShortcutsPanelRef = useRef<HTMLDivElement>(null);
 
+    const viewKeyboardShortcutSection = useCallback(
+        (section: KeyboardShortcutSection) => {
+            setTabIndex(tabIndicesById['keyboard-shortcuts']);
+            setTimeout(
+                () =>
+                    keyboardShortcutsPanelRef.current
+                        ?.querySelector(`#${keyboardShortcutSectionId(section)}`)
+                        ?.scrollIntoView({ behavior: 'smooth' }),
+                0
+            );
+        },
+        [tabIndicesById]
+    );
+
     useEffect(() => {
         if (tutorialStep === TutorialStep.testCard) {
             ankiPanelRef.current?.scrollBy({ behavior: 'smooth', top: 100000 });
@@ -505,13 +522,7 @@ export default function SettingsForm({
                         supportsDictionaryTokenStatusDisplayAlpha={supportsDictionaryTokenStatusDisplayAlpha}
                         supportsDictionaryYomitanMecab={supportsDictionaryYomitanMecab}
                         onSettingChanged={handleSettingChanged}
-                        onViewKeyboardShortcuts={() => {
-                            setTabIndex(tabIndicesById['keyboard-shortcuts']);
-                            setTimeout(
-                                () => keyboardShortcutsPanelRef.current?.scrollBy({ top: 10000, behavior: 'smooth' }),
-                                0
-                            );
-                        }}
+                        onViewKeyboardShortcuts={() => viewKeyboardShortcutSection('annotation')}
                     />
                 </TabPanel>
                 <TabPanel
@@ -530,6 +541,7 @@ export default function SettingsForm({
                         localFontsPermission={localFontsPermission}
                         localFontFamilies={localFontFamilies}
                         onUnlockLocalFonts={onUnlockLocalFonts}
+                        onViewKeyboardShortcuts={() => viewKeyboardShortcutSection('subtitles')}
                     />
                 </TabPanel>
                 <TabPanel
@@ -572,16 +584,9 @@ export default function SettingsForm({
                         extensionSupportsSeekableTrackSetting={extensionSupportsSeekableTrackSetting}
                         extensionSupportsAutoCopyableTrackSetting={extensionSupportsAutoCopyableTrackSetting}
                         supportsPlaybackEngine={supportsPlaybackEngine}
-                        onViewPlaybackModeKeyboardShortcuts={() => {
-                            setTabIndex(tabIndicesById['keyboard-shortcuts']);
-                            setTimeout(
-                                () =>
-                                    keyboardShortcutsPanelRef.current
-                                        ?.querySelector('#playback-mode-key-bindings')
-                                        ?.scrollIntoView({ behavior: 'smooth' }),
-                                0
-                            );
-                        }}
+                        onViewPlaybackModeKeyboardShortcuts={() => viewKeyboardShortcutSection('playback')}
+                        onViewPlaybackRateKeyboardShortcuts={() => viewKeyboardShortcutSection('playbackRate')}
+                        onViewSubtitleKeyboardShortcuts={() => viewKeyboardShortcutSection('subtitles')}
                     />
                 </TabPanel>
                 <TabPanel value={tabIndex} index={tabIndicesById['about']} tabsOrientation={tabsOrientation}>
